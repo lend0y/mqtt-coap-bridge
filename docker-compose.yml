@@ -1,0 +1,101 @@
+# Enam peran logis pada satu jaringan bridge IPv4 (iotnet, 172.28.0.0/24).
+# Alamat dibuat statis supaya alamat, port, dan log setiap komponen dapat ditelusuri.
+#
+#   komponen          container         alamat         port
+#   MQTT broker       mqtt-broker       172.28.0.10    1883/tcp
+#   CoAP server       coap-server       172.28.0.20    5683/udp
+#   conversion server converter         172.28.0.30    (client MQTT dan CoAP)
+#   MQTT subscriber   mqtt-subscriber   172.28.0.40    (client MQTT)
+#   MQTT publisher +  client            172.28.0.50    (client MQTT dan CoAP,
+#   CoAP POST/GET                                       juga menjalankan eksperimen)
+
+x-python: &python
+  build: .
+  image: mqtt-coap-bridge:1.0
+  restart: unless-stopped
+  volumes:
+    - ./data:/app/data
+  environment: &env
+    MQTT_HOST: 172.28.0.10
+    MQTT_PORT: "1883"
+    MQTT_QOS: "1"
+    COAP_HOST: 172.28.0.20
+    COAP_PORT: "5683"
+    TOPIC_MQTT_TO_COAP: iot/mqtt2coap
+    TOPIC_COAP_TO_MQTT: iot/coap2mqtt
+    RES_MQTT_TO_COAP: mqtt/data
+    RES_COAP_TO_MQTT: coap/data
+    POLL_INTERVAL: "1"
+    TZ: Asia/Jakarta
+
+services:
+  mqtt-broker:
+    image: eclipse-mosquitto:2.0.20
+    container_name: mqtt-broker
+    restart: unless-stopped
+    volumes:
+      - ./deploy/mosquitto/mosquitto.conf:/mosquitto/config/mosquitto.conf:ro
+    ports:
+      - "1883:1883"
+    networks:
+      iotnet:
+        ipv4_address: 172.28.0.10
+
+  coap-server:
+    <<: *python
+    container_name: coap-server
+    command: ["python", "coap_server.py"]
+    environment:
+      <<: *env
+      COAP_BIND: 172.28.0.20
+    networks:
+      iotnet:
+        ipv4_address: 172.28.0.20
+
+  converter:
+    <<: *python
+    container_name: converter
+    command: ["python", "converter.py"]
+    depends_on: [mqtt-broker, coap-server]
+    networks:
+      iotnet:
+        ipv4_address: 172.28.0.30
+
+  mqtt-subscriber:
+    <<: *python
+    container_name: mqtt-subscriber
+    command: ["python", "mqtt_subscriber.py"]
+    depends_on: [mqtt-broker]
+    networks:
+      iotnet:
+        ipv4_address: 172.28.0.40
+
+  client:
+    <<: *python
+    container_name: client
+    command: ["sleep", "infinity"]
+    depends_on: [converter, mqtt-subscriber]
+    networks:
+      iotnet:
+        ipv4_address: 172.28.0.50
+
+  # Opsional: rekam paket pada antarmuka converter (bukti konektivitas).
+  # docker compose --profile capture up -d capture
+  capture:
+    image: nicolaka/netshoot:v0.13
+    container_name: capture
+    profiles: ["capture"]
+    network_mode: "service:converter"
+    volumes:
+      - ./data/pcap:/pcap
+    command: ["tcpdump", "-i", "any", "-s", "256", "-w", "/pcap/converter.pcap",
+              "tcp port 1883 or udp port 5683"]
+
+networks:
+  iotnet:
+    name: iotnet
+    driver: bridge
+    ipam:
+      config:
+        - subnet: 172.28.0.0/24
+          gateway: 172.28.0.1

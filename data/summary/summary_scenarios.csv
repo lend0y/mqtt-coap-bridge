@@ -1,0 +1,7 @@
+scenario,direction,runs,n_sent_total,n_received_total,success_pct_mean,loss_pct_mean,e2e_mean_s,conv_mean_s,cpu_mean_pct,cpu_p95_pct,cpu_max_pct,mem_mean_mb
+R1,mqtt2coap,10,5500,5500,100.0,0.0,0.002729,0.002854,0.305,1.0,2.0,30.81
+R2,coap2mqtt,10,5500,4466,88.177,11.823,0.481219,0.000784,0.208,1.0,2.0,31.61
+S10-coap2mqtt,coap2mqtt,1,200,20,10.0,90.0,0.063091,0.000861,0.2,1.0,1.0,30.43
+S10-mqtt2coap,mqtt2coap,1,200,200,100.0,0.0,0.002518,0.00267,1.55,3.0,3.0,30.12
+S20-coap2mqtt,coap2mqtt,1,200,11,5.5,94.5,0.118342,0.000735,0.2,1.0,1.0,30.48
+S20-mqtt2coap,mqtt2coap,1,200,200,100.0,0.0,0.002474,0.002751,3.0,4.0,4.0,30.48

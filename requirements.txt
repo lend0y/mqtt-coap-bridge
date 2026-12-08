@@ -1,0 +1,4 @@
+aiocoap==0.4.12
+paho-mqtt==2.1.0
+psutil==6.1.1
+matplotlib==3.9.4
