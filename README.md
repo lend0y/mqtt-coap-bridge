@@ -4,6 +4,15 @@ Proyek kelompok Sistem Terdistribusi: replikasi fungsi interoperabilitas dari ar
 Sumadi dkk. (TELKOMNIKA, 2021) pada jaringan IP konvensional (jaringan bridge Docker),
 tanpa SDN, OpenFlow, RYU, Mininet, maupun Open vSwitch.
 
+## Luaran tugas
+
+| Luaran | Lokasi |
+|---|---|
+| Repositori kode (source code, konfigurasi, requirements, script eksperimen) | repositori ini: `bridge/`, `experiments/`, `analysis/`, `docker-compose.yml`, `requirements.txt` |
+| Data hasil (CSV mentah, CSV ringkasan, grafik) | folder `data/` (`raw/`, `summary/`, `figures/`) |
+| Slide presentasi | [Google Drive](https://drive.google.com/drive/folders/1YZdkNy4NKFgwbivTYZuxemxxyKLiBVnZ?usp=sharing) |
+| Laporan teknis | dikumpulkan dalam format PDF melalui LMS |
+
 ## 1. Arsitektur
 
 Semua komponen berjalan sebagai container terpisah pada jaringan bridge IPv4 `iotnet`.
@@ -180,3 +189,8 @@ python -m unittest discover -s ../tests
 | Ahmad Qayyim | 202310370311286 | Implementasi kode, Docker Compose, eksperimen, analisis data |
 | Rozaq Akbar Rizqi | 202310370311040 | Laporan teknis dan slide presentasi |
 | Aditya Devano Putra | 202310370311490 | Laporan teknis dan slide presentasi |
+
+## Slide presentasi
+
+Slide presentasi (maksimal 12 slide) tersedia di Google Drive:
+https://drive.google.com/drive/folders/1YZdkNy4NKFgwbivTYZuxemxxyKLiBVnZ?usp=sharing
