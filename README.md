@@ -120,6 +120,18 @@ Hasilnya:
 | `data/summary/missing_ids.csv` | daftar ID yang hilang |
 | `data/figures/R{1,2}_{e2e,conv,cpu}_per_minute.png` | grafik per menit |
 
+### Unit test
+
+Folder `tests/` ikut disalin ke image, sehingga unit test dapat dijalankan langsung di
+container (jalankan `docker compose build` lebih dulu bila image dibuat sebelum perubahan ini):
+
+```powershell
+docker compose exec client python -m unittest discover -s /app/tests -v
+```
+
+Workflow `.github/workflows/tests.yml` menjalankan unit test tersebut sekaligus
+mereproduksi CSV ringkasan dan grafik dari `data/raw` pada setiap push dan pull request.
+
 ### Packet capture (bukti konektivitas)
 
 ```powershell
@@ -179,7 +191,7 @@ python -m unittest discover -s ../tests
 
 ## Grafik laporan
 
-`python analysis/report_figures.py data` membuat `data/figures/report_*.png` (R1 dan R2 berdampingan per metrik, serta keberhasilan terhadap laju) dari CSV ringkasan.
+`python analysis/report_figures.py data` membuat `data/figures/report_*.png` (R1 dan R2 berdampingan per metrik, serta keberhasilan terhadap laju) dari CSV ringkasan. Script ini membutuhkan `pandas` dan `matplotlib`, keduanya sudah tercantum di `requirements.txt`.
 
 ## Anggota kelompok
 
