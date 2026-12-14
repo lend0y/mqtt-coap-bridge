@@ -7,6 +7,7 @@ RUN pip install --no-cache-dir -r requirements.txt
 COPY bridge/ bridge/
 COPY experiments/ experiments/
 COPY analysis/ analysis/
+COPY tests/ tests/
 
 ENV PYTHONUNBUFFERED=1 \
     LOG_DIR=/app/data/raw
